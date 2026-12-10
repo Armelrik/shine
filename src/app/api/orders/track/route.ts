@@ -23,7 +23,12 @@ export async function POST(request: Request) {
     `;
     if (!order) return NextResponse.json({ error: "Aucune commande ne correspond à ces informations." }, { status: 404 });
     return NextResponse.json({ order });
-  } catch {
+  } catch (error) {
+    const failure = error && typeof error === "object" ? error as { name?: unknown; code?: unknown } : {};
+    console.error("Order tracking query failed", {
+      name: typeof failure.name === "string" ? failure.name : "UnknownError",
+      code: typeof failure.code === "string" ? failure.code : undefined,
+    });
     return NextResponse.json({ error: "Le suivi est momentanément indisponible." }, { status: 500 });
   }
 }
