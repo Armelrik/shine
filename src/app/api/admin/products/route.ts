@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin, validProduct } from "@/lib/admin";
 import { database } from "@/lib/server";
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 import { s3 } from "@/lib/storage/server";
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 
@@ -63,7 +63,7 @@ export async function DELETE(request: Request) {
 export async function PUT(request: Request) {
   const access = await requireAdmin(request);
   if (access.error) return access.error;
-  const session = await auth.getSession();
+  const session = await getAuth().getSession();
   if (!session.data?.user) return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
   const form = await request.formData();
   const image = form.get("image");

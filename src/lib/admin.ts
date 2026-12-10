@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { database } from "@/lib/server";
-import { auth } from "@/lib/auth/server";
+import { getAuth } from "@/lib/auth/server";
 
 export async function requireAdmin(request: Request) {
   void request;
   if (!process.env.NEON_AUTH_BASE_URL || !process.env.NEON_AUTH_COOKIE_SECRET || !process.env.DATABASE_URL) return { error: NextResponse.json({ error: "La connexion Neon nÃ¢â‚¬â„¢est pas encore configurÃƒÂ©e." }, { status: 503 }) };
-  const { data: session, error: authError } = await auth.getSession();
+  const { data: session, error: authError } = await getAuth().getSession();
   const user = session?.user;
   if (authError || !user) return { error: NextResponse.json({ error: "Connexion requise." }, { status: 401 }) };
   if (!user.id) return { error: NextResponse.json({ error: "Session invalide." }, { status: 401 }) };

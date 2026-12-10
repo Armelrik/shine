@@ -5,3 +5,6 @@ node_modules/
 .neon
 .neon-config/
 *.tsbuildinfo
+
+.vercel
+.env*
