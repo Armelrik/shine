@@ -52,6 +52,9 @@ export function validProduct(
   name: string;
   category: string;
   size: string;
+  description?: string;
+  brand?: string;
+  color?: string;
   price: number;
   condition: string;
   image: string;
@@ -64,6 +67,9 @@ export function validProduct(
     typeof product.category === "string" &&
       ["Vestes", "Robes", "Hauts", "Accessoires", "Chaussures", "Pantalons"].includes(product.category) &&
     typeof product.size === "string" && product.size.trim().length > 0 && product.size.length <= 20 &&
+    (product.description === undefined || (typeof product.description === "string" && product.description.length <= 2000)) &&
+    (product.brand === undefined || (typeof product.brand === "string" && product.brand.length <= 80)) &&
+    (product.color === undefined || (typeof product.color === "string" && product.color.length <= 40)) &&
     Number.isSafeInteger(product.price) && Number(product.price) > 0 && Number(product.price) <= 100_000_000 &&
     typeof product.condition === "string" && product.condition.trim().length > 0 && product.condition.length <= 60 &&
     typeof product.image === "string" &&

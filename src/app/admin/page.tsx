@@ -20,6 +20,9 @@ type Product = {
   name: string;
   category: string;
   size: string;
+  description: string;
+  brand: string;
+  color: string;
   price: number;
   condition: string;
   image: string;
@@ -50,6 +53,9 @@ const emptyProduct = {
   name: "",
   category: "Robes",
   size: "M",
+  description: "",
+  brand: "",
+  color: "",
   price: "",
   condition: "Très bon état",
   image: "",
@@ -66,6 +72,9 @@ const fulfillmentLabels: Record<string, string> = {
 
 export default function AdminPage() {
   const [session, setSession] = useState<{ user: { id: string }; token: string } | null>(null);
+  const [creatingAccount, setCreatingAccount] = useState(false);
+  const [registrationEnabled, setRegistrationEnabled] = useState(false);
+  const [adminName, setAdminName] = useState("Rabi");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
@@ -132,6 +141,13 @@ export default function AdminPage() {
     };
   }, []);
 
+  useEffect(() => {
+    fetch("/api/admin/activate")
+      .then((response) => response.json())
+      .then((data) => setRegistrationEnabled(data.registrationEnabled === true))
+      .catch(() => setRegistrationEnabled(false));
+  }, []);
+
   useEffect(
     () => () => {
       if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
@@ -150,12 +166,36 @@ export default function AdminPage() {
       } else {
         const current = await authClient.getSession();
         if (current.data?.session) {
+          const activation = await fetch("/api/admin/activate", { method: "POST" });
+          const result = await activation.json();
+          if (!activation.ok) throw Error(result.error || "Ce compte n’est pas autorisé à administrer la boutique.");
           setSession({ user: { id: current.data.user.id }, token: current.data.session.token });
           void refresh();
         }
       }
     } catch {
       setMessage("Connexion impossible pour le moment. Réessayez.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function register(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      const { error } = await authClient.signUp.email({ name: adminName.trim(), email, password });
+      if (error) throw Error(error.message || "Création du compte impossible.");
+      const activation = await fetch("/api/admin/activate", { method: "POST" });
+      const result = await activation.json();
+      if (!activation.ok) throw Error(result.error || "Activation du compte impossible.");
+      const current = await authClient.getSession();
+      if (!current.data?.session) throw Error("Votre compte est créé. Connectez-vous pour continuer.");
+      setSession({ user: { id: current.data.user.id }, token: current.data.session.token });
+      void refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Création du compte impossible.");
     } finally {
       setBusy(false);
     }
@@ -264,18 +304,24 @@ export default function AdminPage() {
         <Link href="/" className="admin-back">
           <ArrowLeft size={16} /> Retour à la boutique
         </Link>
-        <form className="admin-auth" onSubmit={login}>
+        <form className="admin-auth" onSubmit={creatingAccount ? register : login}>
           <div className="eyebrow">ESPACE RÉSERVÉ</div>
           <div className="brand">
             shine<span>B O U T I Q U E</span>
           </div>
           <h1>Bonjour Rabi.</h1>
-          <p>Connectez-vous pour gérer la boutique.</p>
+          <p>{creatingAccount ? "Créez le compte associé à l’adresse autorisée par Shine." : "Connectez-vous pour gérer la boutique."}</p>
+          {creatingAccount && (
+            <label>
+              Votre nom
+              <input required maxLength={80} autoComplete="name" value={adminName} onChange={(event) => setAdminName(event.target.value)} />
+            </label>
+          )}
           <label>
             Adresse e-mail
             <input
               type="email"
-              autoComplete="username"
+              autoComplete="email"
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -293,9 +339,16 @@ export default function AdminPage() {
           </label>
           {message && <p className="admin-message">{message}</p>}
           <button disabled={busy} className="button dark">
-            {busy ? "Connexion…" : "Ouvrir mon espace"}
+            {busy ? "Patientez…" : creatingAccount ? "Créer mon compte" : "Ouvrir mon espace"}
           </button>
-          <small>Accès limité aux comptes autorisés par l’administrateur Neon.</small>
+          {registrationEnabled ? (
+            <button type="button" className="admin-cancel" onClick={() => { setCreatingAccount(!creatingAccount); setMessage(""); }}>
+              {creatingAccount ? "J’ai déjà un compte" : "Créer le compte administrateur de Rabi"}
+            </button>
+          ) : (
+            <small>La création du compte administrateur doit être activée par Shine avant la première connexion.</small>
+          )}
+          <small>Seule l’adresse administratrice configurée sur Shine pourra accéder au catalogue et aux commandes.</small>
         </form>
       </main>
     );
@@ -432,6 +485,37 @@ export default function AdminPage() {
                   />
                 </label>
               </div>
+              <div className="admin-form-row">
+                <label>
+                  Marque (facultatif)
+                  <input
+                    maxLength={80}
+                    value={form.brand}
+                    onChange={(event) => setForm({ ...form, brand: event.target.value })}
+                    placeholder="Ex. Zara"
+                  />
+                </label>
+                <label>
+                  Couleur
+                  <input
+                    maxLength={40}
+                    value={form.color}
+                    onChange={(event) => setForm({ ...form, color: event.target.value })}
+                    placeholder="Ex. Beige"
+                  />
+                </label>
+              </div>
+              <label>
+                Description
+                <textarea
+                  maxLength={2000}
+                  rows={4}
+                  value={form.description}
+                  onChange={(event) => setForm({ ...form, description: event.target.value })}
+                  placeholder="Coupe, matière, détails remarquables…"
+                />
+                <small>{form.description.length}/2 000 caractères</small>
+              </label>
               <label>
                 Photo
                 <input

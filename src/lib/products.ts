@@ -3,6 +3,9 @@ export type Product = {
   name: string;
   category: string;
   size: string;
+  description?: string;
+  brand?: string;
+  color?: string;
   price: number;
   condition: string;
   image: string;
@@ -15,6 +18,9 @@ export const products: Product[] = [
     name: "Le blazer Sable",
     category: "Vestes",
     size: "M",
+    description: "Un blazer structuré facile à porter, avec une coupe intemporelle qui accompagne vos journées comme vos soirées.",
+    brand: "Atelier",
+    color: "Sable",
     price: 12500,
     condition: "Excellent état",
     image: "photo-1591047139829-d91aecb6caea",
@@ -25,6 +31,8 @@ export const products: Product[] = [
     name: "Le sac Caramel",
     category: "Accessoires",
     size: "Unique",
+    description: "Un sac élégant au format pratique, prêt à apporter une touche chaleureuse à vos tenues.",
+    color: "Caramel",
     price: 9000,
     condition: "Très bon état",
     image: "photo-1548036328-c9fa89d128fa",
@@ -35,6 +43,8 @@ export const products: Product[] = [
     name: "La robe Lumière",
     category: "Robes",
     size: "S",
+    description: "Une silhouette fluide et féminine, choisie pour sa jolie coupe et son tombé léger.",
+    color: "Rose poudré",
     price: 15000,
     condition: "Excellent état",
     image: "photo-1515372039744-b8f02a3ae446",
