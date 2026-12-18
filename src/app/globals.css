@@ -51,6 +51,13 @@ nav a:hover::after,nav button:hover::after{right:0}
 .search input{color:var(--ink)}
 .search input::placeholder{color:#9b8e89}
 .sort select{border:0;background:transparent;color:#665957;font-size:10px;padding:8px 2px}
+.catalog-count{display:flex;align-items:center;justify-content:space-between;min-height:28px;margin:-15px 0 17px;color:#8f807a;font-size:9px;letter-spacing:.3px}
+.catalog-count button{display:inline-flex;align-items:center;gap:6px;color:#8f6965;font-size:9px;text-decoration:underline;text-underline-offset:3px}
+.empty-results{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px;background:linear-gradient(145deg,#f6f0ed,#fbf8f6);color:#917b75}
+.empty-results>svg{color:#aa8580;margin-bottom:13px}
+.empty-results p{font:26px var(--serif);color:var(--ink);margin:0 0 7px}
+.empty-results>span{font-size:10px;line-height:1.8}
+.empty-results .button{width:auto;margin-top:20px;min-height:42px;padding:12px 18px;font-size:10px}
 .product-grid{gap:44px 25px}
 .product{min-width:0}
 .product-image{height:clamp(280px,31vw,410px);background:linear-gradient(145deg,#eee7e2,#e5d7d2);box-shadow:0 2px 8px #392a2610}
@@ -106,6 +113,7 @@ footer{background:#f1ece8}
   .section{padding:52px 6%}
   .section-heading h2{font-size:38px}
   .catalog-tools{padding-bottom:14px;margin-bottom:20px}
+  .catalog-count{margin:-10px 0 14px}
   .tabs{padding-bottom:5px}
   .tabs button{white-space:nowrap;padding:9px 13px}
   .product-grid{gap:29px 12px}
